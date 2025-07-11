@@ -26,6 +26,19 @@ pragma solidity 0.8.18;
 
 import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
 import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
+import {AutomationCompatibleInterface} from "@chainlink/contracts/src/v0.8/automation/interfaces/AutomationCompatibleInterface.sol";
+
+////////////////////////////////////
+/////                          /////
+/////      Custom Errors       /////
+/////                          /////
+////////////////////////////////////
+error Raffle_NotSendedExcectETHtToEnterRaffle();
+error Raffle_NoOneHadEnteredRaffle();
+error Raffle_NotEnoughTimeHasPassed();
+error Raffle_TransferFailed();
+error Raffle_RaffleNotOpen();
+error Raffle_UpkeepNeededFalse();
 
 /**
  * @title A sample Raffle contract
@@ -33,18 +46,7 @@ import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/V
  * @notice This is for creating sample Raffle
  * @dev Implemented Chinlink VRFv2
  */
-contract Raffle is VRFConsumerBaseV2Plus {
-    ////////////////////////////////////
-    /////                          /////
-    /////      Custom Errors       /////
-    /////                          /////
-    ////////////////////////////////////
-    error Raffle_NotSendedExcectETHtToEnterRaffle();
-    error Raffle_NoOneHadEnteredRaffle();
-    error Raffle_NotEnoughTimeHasPassed();
-    error Raffle_TransferFailed();
-    error Raffle_RaffleNotOpen();
-
+contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     //////////////////////////////////////
     /////                            /////
     /////      Type Declarations     /////
@@ -100,6 +102,13 @@ contract Raffle is VRFConsumerBaseV2Plus {
         _;
     }
 
+    modifier HasTimePassed() {
+        if ((block.timestamp - s_lastTimeStamp) <= i_interval) {
+            revert Raffle_NotEnoughTimeHasPassed();
+        }
+        _;
+    }
+
     ////////////////////////////////////
     /////                          /////
     /////        Constructor       /////
@@ -141,11 +150,40 @@ contract Raffle is VRFConsumerBaseV2Plus {
         emit RaffleEntered(msg.sender);
     }
 
-    function pickWinner() external hasPlayersEntered RaffleOpen {
-        if ((block.timestamp - s_lastTimeStamp) <= i_interval) {
-            revert Raffle_NotEnoughTimeHasPassed();
-        }
+    /**
+     * @dev This is the function that the Chainlink Keeper nodes call
+     * they look for `upkeepNeeded` to return True.
+     * the following should be true for this to return true:
+     * 1. The time interval has passed between raffle runs.
+     * 2. The lottery is open.
+     * 3. The contract has ETH.
+     * 4. Implicity, your subscription is funded with LINK.
+     * @param -ignored
+     * @return upkeepNeeded - true if it's time to restart the lottery
+     * @return performData
+     */
+    function checkUpkeep(
+        bytes calldata /* checkData */
+    )
+        external
+        view
+        override
+        hasPlayersEntered
+        RaffleOpen
+        HasTimePassed
+        returns (bool upkeepNeeded, bytes memory performData )
+    {
+        bool hadBallance = address(this).balance > 0;
+        upkeepNeeded = hadBallance;
+        performData = "";
+    }
 
+    function performUpkeep(bytes calldata /* performData */) external override hasPlayersEntered RaffleOpen HasTimePassed {
+
+        (bool checkUpKeepNeeded, ) = this.checkUpkeep(""); // Or you can make checkUpkeep public and the param checkData - memory, because a calldata is naver can be made inside the contract, it always can made from user inputs.
+        if (!checkUpKeepNeeded) {
+            revert Raffle_UpkeepNeededFalse();
+        }
         s_raffleState = RaffleState.CALCULATING;
 
         VRFV2PlusClient.RandomWordsRequest memory request = VRFV2PlusClient
