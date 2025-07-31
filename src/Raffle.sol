@@ -22,23 +22,11 @@
 // view & pure functions
 
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.18;
+pragma solidity ^0.8.19;
 
 import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
 import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
 import {AutomationCompatibleInterface} from "@chainlink/contracts/src/v0.8/automation/interfaces/AutomationCompatibleInterface.sol";
-
-////////////////////////////////////
-/////                          /////
-/////      Custom Errors       /////
-/////                          /////
-////////////////////////////////////
-error Raffle_NotSendedExcectETHtToEnterRaffle();
-error Raffle_NoOneHadEnteredRaffle();
-error Raffle_NotEnoughTimeHasPassed();
-error Raffle_TransferFailed();
-error Raffle_RaffleNotOpen();
-error Raffle_UpkeepNeededFalse();
 
 /**
  * @title A sample Raffle contract
@@ -47,6 +35,18 @@ error Raffle_UpkeepNeededFalse();
  * @dev Implemented Chinlink VRFv2
  */
 contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
+    ////////////////////////////////////
+    /////                          /////
+    /////      Custom Errors       /////
+    /////                          /////
+    ////////////////////////////////////
+    error Raffle__NotSendedExcectETHToEnterRaffle();
+    error Raffle__NoOneHadEnteredRaffle();
+    error Raffle__NotEnoughTimeHasPassed();
+    error Raffle__TransferFailed();
+    error Raffle__RaffleNotOpen();
+    error Raffle__UpkeepNeededFalse();
+
     //////////////////////////////////////
     /////                            /////
     /////      Type Declarations     /////
@@ -62,7 +62,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////      State Variables     /////
     /////                          /////
     ////////////////////////////////////
-    uint256 private immutable i_entryFee;
+    uint256 private immutable i_entranceFee;
     address private immutable i_owner;
     uint256 private immutable i_interval;
     uint256 private immutable i_subscriptionId;
@@ -90,21 +90,21 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     ////////////////////////////////////
     modifier hasPlayersEntered() {
         if (s_players.length == 0) {
-            revert Raffle_NoOneHadEnteredRaffle();
+            revert Raffle__NoOneHadEnteredRaffle();
         }
         _;
     }
 
     modifier RaffleOpen() {
         if (s_raffleState != RaffleState.OPEN) {
-            revert Raffle_RaffleNotOpen();
+            revert Raffle__RaffleNotOpen();
         }
         _;
     }
 
     modifier HasTimePassed() {
         if ((block.timestamp - s_lastTimeStamp) <= i_interval) {
-            revert Raffle_NotEnoughTimeHasPassed();
+            revert Raffle__NotEnoughTimeHasPassed();
         }
         _;
     }
@@ -115,14 +115,14 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////                          /////
     ////////////////////////////////////
     constructor(
-        uint256 entryFee,
+        uint256 entranceFee,
         uint256 interval,
         address vrfCoordinator,
         bytes32 gasLane,
         uint256 subscriptionId,
         uint32 callbackGasLimit
     ) VRFConsumerBaseV2Plus(vrfCoordinator) {
-        i_entryFee = entryFee;
+        i_entranceFee = entranceFee;
         i_interval = interval;
         i_owner = msg.sender;
         i_keyHash = gasLane;
@@ -139,11 +139,11 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////                                 /////
     ///////////////////////////////////////////
     function entryRaffle() external payable RaffleOpen {
-        if (msg.value != i_entryFee) {
-            revert Raffle_NotSendedExcectETHtToEnterRaffle();
+        if (msg.value != i_entranceFee) {
+            revert Raffle__NotSendedExcectETHToEnterRaffle();
         } // 157 Gas
 
-        // require(msg.value == i_entryFee, "Did not sen enough eth to enter the raffle."); // 424 Gas - use if insted for gas optimization
+        // require(msg.value == i_entranceFee, "Did not sen enough eth to enter the raffle."); // 424 Gas - use if instead for gas optimization
 
         s_players.push(payable(msg.sender));
 
@@ -182,7 +182,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
 
         (bool checkUpKeepNeeded, ) = this.checkUpkeep(""); // Or you can make checkUpkeep public and the param checkData - memory, because a calldata is naver can be made inside the contract, it always can made from user inputs.
         if (!checkUpKeepNeeded) {
-            revert Raffle_UpkeepNeededFalse();
+            revert Raffle__UpkeepNeededFalse();
         }
         s_raffleState = RaffleState.CALCULATING;
 
@@ -226,7 +226,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
         // Interactions - (External Contract Interactions)
         (bool success, ) = recentWinner.call{value: address(this).balance}("");
         if (!success) {
-            revert Raffle_TransferFailed();
+            revert Raffle__TransferFailed();
         }
     }
 
@@ -235,11 +235,19 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////      Getter Funcs        /////
     /////                          /////
     ////////////////////////////////////
-    function getEntryFee() external view returns (uint256) {
-        return i_entryFee;
+    function getentranceFee() external view returns (uint256) {
+        return i_entranceFee;
     }
 
     function getOwner() external view returns (address) {
         return i_owner;
+    }
+
+    function getRaffleState() external view returns(RaffleState){
+        return s_raffleState;
+    }
+
+    function getPlayer(uint256 indexOfPlayer) external view returns(address){
+        return s_players[indexOfPlayer];
     }
 }
