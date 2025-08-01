@@ -40,7 +40,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////      Custom Errors       /////
     /////                          /////
     ////////////////////////////////////
-    error Raffle__NotSendedExcectETHToEnterRaffle();
+    error Raffle__NotSentExactETHToEnterRaffle();
     error Raffle__NoOneHadEnteredRaffle();
     error Raffle__NotEnoughTimeHasPassed();
     error Raffle__TransferFailed();
@@ -138,9 +138,9 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////      Payable/external Funcs     /////
     /////                                 /////
     ///////////////////////////////////////////
-    function entryRaffle() external payable RaffleOpen {
+    function enterRaffle() external payable RaffleOpen {
         if (msg.value != i_entranceFee) {
-            revert Raffle__NotSendedExcectETHToEnterRaffle();
+            revert Raffle__NotSentExactETHToEnterRaffle();
         } // 157 Gas
 
         // require(msg.value == i_entranceFee, "Did not sen enough eth to enter the raffle."); // 424 Gas - use if instead for gas optimization
@@ -198,7 +198,8 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
                 )
             });
 
-        uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
+//        uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
+        s_vrfCoordinator.requestRandomWords(request);
     }
 
     ///////////////////////////////////////////
