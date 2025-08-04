@@ -1,0 +1,8 @@
+{
+    "solidity-va.hover": true,
+    "wake.compiler.solc.remappings": [
+        "@chainlink/contracts/=lib/chianlink-brownie-contracts/contracts/src/v8.0/",
+        "chainlink-brownie-contracts/=lib/chainlink-brownie-contracts/",
+        "forge-std/=lib/forge-std/src/"
+    ]
+}
