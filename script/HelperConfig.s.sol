@@ -77,7 +77,7 @@ contract HelperConfig is Script, CodeConstants {
                 vrfCoordinator: 0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2,
                 gasLane: 0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899,
                 callbackGasLimit: 500000,
-                subscriptionId: 47923819769945750995713807866549188995865815894572256676563073743238573208299,
+                subscriptionId: 0,
                 link: 0x0Fd9e8d3aF1aaee056EB9e802c3A762a667b1904,
                 account: 0x3A69dBA05e259F81b74B19404fc43B9C98E13890
         });
@@ -108,7 +108,7 @@ contract HelperConfig is Script, CodeConstants {
             callbackGasLimit: 500000, // doesn't matter
             subscriptionId: 0,
             link: address(linkToken),
-            account: makeAddr("Yashrajsinh")
+            account:0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38
         });
     }
 }

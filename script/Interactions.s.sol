@@ -4,7 +4,7 @@ pragma solidity ^0.8.19;
 import {Script} from "../lib/forge-std/src/Script.sol";
 import {console} from "lib/forge-std/src/console.sol";
 import {HelperConfig, CodeConstants} from "./HelperConfig.s.sol";
-import {VRFCoordinatorV2_5} from "../lib/chainlink-brownie-contracts/contracts/src/v0.8/vrf/dev/VRFCoordinatorV2_5.sol";
+import {VRFCoordinatorV2_5Mock} from "../lib/chainlink-brownie-contracts/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
 import {DevOpsTools} from "../lib/foundry-devops/src/DevOpsTools.sol";
 import {LinkToken} from "../test/mocks/LinkToken.sol";
 
@@ -20,7 +20,7 @@ contract CreateSubscription is Script{
 
     function createSubscription(address vrfCoordinator) public returns(uint256) {
         vm.startBroadcast();
-        uint256 subId = VRFCoordinatorV2_5(vrfCoordinator).createSubscription();
+        uint256 subId = VRFCoordinatorV2_5Mock(vrfCoordinator).createSubscription();
         vm.stopBroadcast();
         return subId;
     }
@@ -51,7 +51,7 @@ contract FundSubscription is Script, CodeConstants{
 
         if (block.chainid == LOCAL_CHAIN_ID){
             vm.startBroadcast();
-            VRFCoordinatorV2_5(vrfCoordinator).fundSubscriptionWithNative{value:FUND_AMOUNT}(subId);
+            VRFCoordinatorV2_5Mock(vrfCoordinator).fundSubscription(subId, FUND_AMOUNT * 100);
             vm.stopBroadcast();
         }else {
             console.log(msg.sender);
@@ -83,7 +83,7 @@ contract AddConsumer is Script{
 
     function addConsumer(address contractToAddVrf, address vrfCoordinator, uint256 subId) public {
         vm.startBroadcast();
-        VRFCoordinatorV2_5(vrfCoordinator).addConsumer(subId, contractToAddVrf);
+        VRFCoordinatorV2_5Mock(vrfCoordinator).addConsumer(subId, contractToAddVrf);
         vm.stopBroadcast();
     }
 

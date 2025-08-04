@@ -45,7 +45,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     error Raffle__NotEnoughTimeHasPassed();
     error Raffle__TransferFailed();
     error Raffle__RaffleNotOpen();
-    error Raffle__UpkeepNeededFalse();
+    error Raffle__UpkeepNeededFalse(uint256 currentBalance, uint256 playersEntered,RaffleState raffleState);
 
     //////////////////////////////////////
     /////                            /////
@@ -82,6 +82,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     ////////////////////////////////////
     event RaffleEntered(address indexed player);
     event WinnerPicked(address indexed winner);
+    event RequestedRaffleWinner(uint256 indexed requestId);
 
     ////////////////////////////////////
     /////                          /////
@@ -157,7 +158,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
      * 1. The time interval has passed between raffle runs.
      * 2. The lottery is open.
      * 3. The contract has ETH.
-     * 4. Implicity, your subscription is funded with LINK.
+     * 4. Implicitly, your subscription is funded with LINK.
      * @param -ignored
      * @return upkeepNeeded - true if it's time to restart the lottery
      * @return performData
@@ -173,16 +174,23 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
         HasTimePassed
         returns (bool upkeepNeeded, bytes memory performData )
     {
-        bool hadBallance = address(this).balance > 0;
-        upkeepNeeded = hadBallance;
+//        bool isOpen = RaffleState.OPEN == s_raffleState;
+//        bool timePassed = ((block.timestamp - s_lastTimeStamp) > i_interval); // this line is for testing the contract only and we are checking that in modifiers so no needed to do that here again.
+//        bool hasPlayers = s_players.length > 0;
+        bool hasBalance = address(this).balance > 0;
+        upkeepNeeded = hasBalance;
+//        upkeepNeeded = (timePassed && isOpen && hasBalance && hasPlayers); // this line is for testing the contract only and we are checking that in modifiers so no needed to do that here again.
         performData = "";
     }
 
-    function performUpkeep(bytes calldata /* performData */) external override hasPlayersEntered RaffleOpen HasTimePassed {
-
+    function performUpkeep(bytes calldata /* performData */) external override
+    hasPlayersEntered
+    RaffleOpen
+    HasTimePassed
+    {
         (bool checkUpKeepNeeded, ) = this.checkUpkeep(""); // Or you can make checkUpkeep public and the param checkData - memory, because a calldata is naver can be made inside the contract, it always can made from user inputs.
         if (!checkUpKeepNeeded) {
-            revert Raffle__UpkeepNeededFalse();
+            revert Raffle__UpkeepNeededFalse(address(this).balance, s_players.length, s_raffleState);
         }
         s_raffleState = RaffleState.CALCULATING;
 
@@ -198,8 +206,8 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
                 )
             });
 
-//        uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
-        s_vrfCoordinator.requestRandomWords(request);
+        uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
+        emit RequestedRaffleWinner(requestId);
     }
 
     ///////////////////////////////////////////
@@ -207,7 +215,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////          Internal Funcs         /////
     /////                                 /////
     ///////////////////////////////////////////
-    // CEI - Checks, Effects, Intractions pattern
+    // CEI - Checks, Effects, Interactions pattern
     function fulfillRandomWords(
         uint256 requestId,
         uint256[] calldata randomWords
@@ -236,7 +244,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     /////      Getter Funcs        /////
     /////                          /////
     ////////////////////////////////////
-    function getentranceFee() external view returns (uint256) {
+    function getEntranceFee() external view returns (uint256) {
         return i_entranceFee;
     }
 
@@ -250,5 +258,13 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
 
     function getPlayer(uint256 indexOfPlayer) external view returns(address){
         return s_players[indexOfPlayer];
+    }
+
+    function getLastTimeStamp() external view returns(uint256){
+        return s_lastTimeStamp;
+    }
+
+    function getRecentWinner() external view returns(address) {
+        return s_recentWinner;
     }
 }
