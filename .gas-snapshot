@@ -1,0 +1,7 @@
+RaffleTest:testCheckUpKeepNotRunAndRevertErrorIfNoOneIsEnteredRaffle() (gas: 13837)
+RaffleTest:testCheckUpKeepNotRunAndRevertErrorIfRaffleIsNotOpen() (gas: 229131)
+RaffleTest:testEnteringRaffleEmitsEvent() (gas: 69754)
+RaffleTest:testPlayerCouldNotEnterWhenRaffleStateIsCalculating() (gas: 233279)
+RaffleTest:testRaffleInitializesInOpenState() (gas: 8068)
+RaffleTest:testRaffleRecordsPlayersWhenTheyEnter() (gas: 69524)
+RaffleTest:testRaffleRevertWhenYouDoNotPayEnough() (gas: 13506)
