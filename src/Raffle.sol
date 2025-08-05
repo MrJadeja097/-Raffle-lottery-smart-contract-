@@ -45,7 +45,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     error Raffle__NotEnoughTimeHasPassed();
     error Raffle__TransferFailed();
     error Raffle__RaffleNotOpen();
-    error Raffle__UpkeepNeededFalse(uint256 currentBalance, uint256 playersEntered,RaffleState raffleState);
+    error Raffle__UpkeepNeededFalse(uint256 currentBalance, uint256 playersEntered, RaffleState raffleState);
 
     //////////////////////////////////////
     /////                            /////
@@ -166,13 +166,13 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     function checkUpkeep(
         bytes calldata /* checkData */
     )
-        external
-        view
-        override
-        hasPlayersEntered
-        RaffleOpen
-        HasTimePassed
-        returns (bool upkeepNeeded, bytes memory performData )
+    external
+    view
+    override
+    hasPlayersEntered
+    RaffleOpen
+    HasTimePassed
+    returns (bool upkeepNeeded, bytes memory performData)
     {
 //        bool isOpen = RaffleState.OPEN == s_raffleState;
 //        bool timePassed = ((block.timestamp - s_lastTimeStamp) > i_interval); // this line is for testing the contract only and we are checking that in modifiers so no needed to do that here again.
@@ -188,7 +188,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     RaffleOpen
     HasTimePassed
     {
-        (bool checkUpKeepNeeded, ) = this.checkUpkeep(""); // Or you can make checkUpkeep public and the param checkData - memory, because a calldata is naver can be made inside the contract, it always can made from user inputs.
+        (bool checkUpKeepNeeded,) = this.checkUpkeep(""); // Or you can make checkUpkeep public and the param checkData - memory, because a calldata is naver can be made inside the contract, it always can made from user inputs.
         if (!checkUpKeepNeeded) {
             revert Raffle__UpkeepNeededFalse(address(this).balance, s_players.length, s_raffleState);
         }
@@ -196,15 +196,15 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
 
         VRFV2PlusClient.RandomWordsRequest memory request = VRFV2PlusClient
             .RandomWordsRequest({
-                keyHash: i_keyHash,
-                subId: i_subscriptionId,
-                requestConfirmations: REQUEST_CONFIRMATIONS,
-                callbackGasLimit: i_callbackGasLimit,
-                numWords: NUM_WORDS,
-                extraArgs: VRFV2PlusClient._argsToBytes(
-                    VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
-                )
-            });
+            keyHash: i_keyHash,
+            subId: i_subscriptionId,
+            requestConfirmations: REQUEST_CONFIRMATIONS,
+            callbackGasLimit: i_callbackGasLimit,
+            numWords: NUM_WORDS,
+            extraArgs: VRFV2PlusClient._argsToBytes(
+                VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
+            )
+        });
 
         uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
         emit RequestedRaffleWinner(requestId);
@@ -233,7 +233,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
         emit WinnerPicked(s_recentWinner);
 
         // Interactions - (External Contract Interactions)
-        (bool success, ) = recentWinner.call{value: address(this).balance}("");
+        (bool success,) = recentWinner.call{value: address(this).balance}("");
         if (!success) {
             revert Raffle__TransferFailed();
         }
@@ -252,19 +252,19 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
         return i_owner;
     }
 
-    function getRaffleState() external view returns(RaffleState){
+    function getRaffleState() external view returns (RaffleState){
         return s_raffleState;
     }
 
-    function getPlayer(uint256 indexOfPlayer) external view returns(address){
+    function getPlayer(uint256 indexOfPlayer) external view returns (address){
         return s_players[indexOfPlayer];
     }
 
-    function getLastTimeStamp() external view returns(uint256){
+    function getLastTimeStamp() external view returns (uint256){
         return s_lastTimeStamp;
     }
 
-    function getRecentWinner() external view returns(address) {
+    function getRecentWinner() external view returns (address) {
         return s_recentWinner;
     }
 }

@@ -58,7 +58,7 @@ contract HelperConfig is Script, CodeConstants {
     function getSepoliaEthConfig() public pure returns (NetworkConfig memory) {
         return
             NetworkConfig({
-                enteranceFee: 1e15,
+                enteranceFee: 1e16,
                 interval: 45,
                 vrfCoordinator: 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B,
                 gasLane: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
@@ -72,12 +72,12 @@ contract HelperConfig is Script, CodeConstants {
     function getAmoyPolConfig() public pure returns (NetworkConfig memory) {
         return
             NetworkConfig({
-                enteranceFee: 1e15,
-                interval: 45,
+                enteranceFee: 1e16 ,
+                interval: 300,
                 vrfCoordinator: 0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2,
                 gasLane: 0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899,
                 callbackGasLimit: 500000,
-                subscriptionId: 0,
+                subscriptionId: 47923819769945750995713807866549188995865815894572256676563073743238573208299,
                 link: 0x0Fd9e8d3aF1aaee056EB9e802c3A762a667b1904,
                 account: 0x3A69dBA05e259F81b74B19404fc43B9C98E13890
         });
@@ -101,7 +101,7 @@ contract HelperConfig is Script, CodeConstants {
 
         return
             NetworkConfig({
-            enteranceFee: 1e15,
+            enteranceFee: 1e16,
             interval: 45,
             vrfCoordinator: address(vrfCoordinatorMock),
             gasLane: 0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899, // doesn't matter
