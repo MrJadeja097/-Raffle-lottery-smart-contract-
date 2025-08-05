@@ -53,6 +53,13 @@ contract RaffleTest is Test {
         _;
     }
 
+    modifier skipFork() {
+        if(block.chainid != 31337){
+            return;
+        }
+        _;
+    }
+
     function testRaffleInitializesInOpenState() public view {
         assert(raffle.getRaffleState() == Raffle.RaffleState.OPEN);
     }
@@ -100,8 +107,8 @@ contract RaffleTest is Test {
         raffle.performUpkeep("");
 
         // Act / Assert
-        vm.expectRevert(Raffle.Raffle__RaffleNotOpen.selector);
         vm.prank(PLAYER);
+        vm.expectRevert(Raffle.Raffle__RaffleNotOpen.selector);
         raffle.enterRaffle{value: enteranceFee}();
     }
 
@@ -208,14 +215,14 @@ contract RaffleTest is Test {
     /////                                     /////
     ///////////////////////////////////////////////
 
-    function testFullFilledRandomWordsCanBeOnlyCalledAfterPerformUpkeep(uint256 randomRequestId) public EnteredRaffle{
+    function testFullFilledRandomWordsCanBeOnlyCalledAfterPerformUpkeep(uint256 randomRequestId) public EnteredRaffle skipFork {
         // Arrange
         // Act / Assert
         vm.expectRevert(VRFCoordinatorV2_5Mock.InvalidRequest.selector);
         VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(randomRequestId, address (raffle));
     }
 
-    function testFulFillRandomWordsPicksWinnerResetsAndSendsMoney() public EnteredRaffle {
+    function testFulFillRandomWordsPicksWinnerResetsAndSendsMoney() public EnteredRaffle skipFork {
         // Arrange
         uint256 additionalEntrants = 4; // total - 5
         uint256 startingIndex = 1;
