@@ -112,6 +112,31 @@ contract RaffleTest is Test {
         raffle.enterRaffle{value: enteranceFee}();
     }
 
+    function testEnteringRaffleChangesTimestamp() public {
+        // Arrange
+        vm.prank(PLAYER);
+        // Act
+        raffle.enterRaffle{value: enteranceFee}();
+        // Assert
+        assert(block.timestamp == raffle.getLastTimeStamp());
+    }
+
+    function testEnteringRaffleDoesNotChangeTimestampIfSomeoneAlreadyEntered() public {
+        // Arrange
+        vm.prank(PLAYER);
+        raffle.enterRaffle{value: enteranceFee}();
+        vm.warp(raffle.getLastTimeStamp() + 15);
+        vm.roll(2);
+        address player2 = makeAddr("Jadeja");
+        vm.deal(player2, STARTING_AMOUNT);
+        vm.prank(player2);
+        // Act
+        raffle.enterRaffle{value: enteranceFee}();
+        // Assert
+        assert(block.timestamp != raffle.getLastTimeStamp());
+        assert(raffle.getPlayersLength() == 2);
+    }
+
     ////////////////////////////////////////
     /////                              /////
     /////      Test Check Up Keep      /////

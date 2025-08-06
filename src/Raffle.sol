@@ -146,9 +146,11 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
 
         // require(msg.value == i_entranceFee, "Did not sen enough eth to enter the raffle."); // 424 Gas - use if instead for gas optimization
 
-        s_players.push(payable(msg.sender));
-
+        if (s_players.length == 0) {
+            s_lastTimeStamp = block.timestamp;
+        }
         emit RaffleEntered(msg.sender);
+        s_players.push(payable(msg.sender));
     }
 
     /**
@@ -169,24 +171,24 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     external
     view
     override
-    hasPlayersEntered
-    RaffleOpen
-    HasTimePassed
+//    hasPlayersEntered
+//    RaffleOpen
+//    HasTimePassed
     returns (bool upkeepNeeded, bytes memory performData)
     {
-//        bool isOpen = RaffleState.OPEN == s_raffleState;
-//        bool timePassed = ((block.timestamp - s_lastTimeStamp) > i_interval); // this line is for testing the contract only and we are checking that in modifiers so no needed to do that here again.
-//        bool hasPlayers = s_players.length > 0;
+        bool isOpen = RaffleState.OPEN == s_raffleState;
+        bool timePassed = ((block.timestamp - s_lastTimeStamp) > i_interval); // this line is for testing the contract only and we are checking that in modifiers so no needed to do that here again.
+        bool hasPlayers = s_players.length > 0;
         bool hasBalance = address(this).balance > 0;
-        upkeepNeeded = hasBalance;
-//        upkeepNeeded = (timePassed && isOpen && hasBalance && hasPlayers); // this line is for testing the contract only and we are checking that in modifiers so no needed to do that here again.
+//        upkeepNeeded = hasBalance;
+        upkeepNeeded = (timePassed && isOpen && hasBalance && hasPlayers); // this line is for testing the contract only and we are checking that in modifiers so no needed to do that here again.
         performData = "";
     }
 
     function performUpkeep(bytes calldata /* performData */) external override
-    hasPlayersEntered
-    RaffleOpen
-    HasTimePassed
+//    hasPlayersEntered
+//    RaffleOpen
+//    HasTimePassed
     {
         (bool checkUpKeepNeeded,) = this.checkUpkeep(""); // Or you can make checkUpkeep public and the param checkData - memory, because a calldata is naver can be made inside the contract, it always can made from user inputs.
         if (!checkUpKeepNeeded) {
@@ -217,7 +219,7 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
     ///////////////////////////////////////////
     // CEI - Checks, Effects, Interactions pattern
     function fulfillRandomWords(
-        uint256 requestId,
+        uint256 /* requestId */,
         uint256[] calldata randomWords
     ) internal override hasPlayersEntered {
         // Checks - here checks are done by the modifier/modifiers
@@ -266,5 +268,13 @@ contract Raffle is VRFConsumerBaseV2Plus, AutomationCompatibleInterface {
 
     function getRecentWinner() external view returns (address) {
         return s_recentWinner;
+    }
+
+    function getInterval() external view returns (uint256) {
+        return i_interval;
+    }
+
+    function getPlayersLength() external view returns (uint256) {
+        return s_players.length;
     }
 }
