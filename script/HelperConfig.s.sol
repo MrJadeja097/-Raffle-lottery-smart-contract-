@@ -59,7 +59,7 @@ contract HelperConfig is Script, CodeConstants {
         return
             NetworkConfig({
                 enteranceFee: 1e16,
-                interval: 45,
+                interval: 240,
                 vrfCoordinator: 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B,
                 gasLane: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
                 callbackGasLimit: 500000,
@@ -73,7 +73,7 @@ contract HelperConfig is Script, CodeConstants {
         return
             NetworkConfig({
                 enteranceFee: 1e16 ,
-                interval: 300,
+                interval: 240,
                 vrfCoordinator: 0x343300b5d84D444B2ADc9116FEF1bED02BE49Cf2,
                 gasLane: 0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899,
                 callbackGasLimit: 500000,
@@ -102,7 +102,7 @@ contract HelperConfig is Script, CodeConstants {
         return
             NetworkConfig({
             enteranceFee: 1e16,
-            interval: 45,
+            interval: 240,
             vrfCoordinator: address(vrfCoordinatorMock),
             gasLane: 0x816bedba8a50b294e5cbd47842baf240c2385f2eaf719edbd4f250a137a8c899, // doesn't matter
             callbackGasLimit: 500000, // doesn't matter
